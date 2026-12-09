@@ -2,7 +2,7 @@
 
 A full-stack MERN culinary journal and recipe discovery platform designed with a modern, editorial magazine aesthetic. Home chefs can publish recipes, filter dishes by category or available pantry ingredients, and engage with the community through likes and star-rated reviews.
 
-🔗 **Live Demo:** [View Live App on Vercel](https://your-vercel-link.vercel.app)  
+🔗 **Live Demo:** [View Live App on Vercel](https://the-daily-crumb-psi.vercel.app/)  
 ⚙️ **Live API:** `https://the-daily-crumb.onrender.com/api/recipes`
 
 ---
