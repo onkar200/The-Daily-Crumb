@@ -42,3 +42,30 @@ The-Daily-Crumb/
     └── package.json
 
 
+
+🚀 Running Locally
+
+1.Clone the repository
+git clone [https://github.com/onkar200/The-Daily-Crumb.git](https://github.com/onkar200/The-Daily-Crumb.git)
+cd The-Daily-Crumb
+
+2.Setup the Backend
+cd backend
+npm install
+
+*Create a .env file inside backend/:
+Code snippet
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+
+*Start the server:
+npm run dev
+
+3.Setup the Frontend
+cd ../frontend
+npm install
+npm run dev
+
+
+Open http://localhost:5173 in your browser.
