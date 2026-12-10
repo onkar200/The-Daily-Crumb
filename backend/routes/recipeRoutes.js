@@ -97,9 +97,56 @@ router.post('/:id/comments', auth, async (req, res) => {
   }
 });
 
-// DELETE a recipe (Login required)
+// PUT update a recipe (Owner only)
+router.put('/:id', auth, async (req, res) => {
+  try {
+    const recipe = await Recipe.findById(req.params.id);
+    if (!recipe) {
+      return res.status(404).json({ message: 'Recipe not found' });
+    }
+
+    if (
+      recipe.authorName &&
+      req.user.name &&
+      recipe.authorName.toLowerCase() !== req.user.name.toLowerCase()
+    ) {
+      return res.status(403).json({ message: 'Not authorized to edit this recipe' });
+    }
+
+    const { title, description, category, prepTimeMinutes, imageUrl, ingredients, instructions } = req.body;
+
+    recipe.title = title ?? recipe.title;
+    recipe.description = description ?? recipe.description;
+    recipe.category = category ?? recipe.category;
+    recipe.prepTimeMinutes = prepTimeMinutes ?? recipe.prepTimeMinutes;
+    if (imageUrl !== undefined) recipe.imageUrl = imageUrl;
+    if (ingredients) recipe.ingredients = ingredients;
+    if (instructions) recipe.instructions = instructions;
+
+    const updatedRecipe = await recipe.save();
+    res.json(updatedRecipe);
+  } catch (err) {
+    console.error('Update recipe error:', err);
+    res.status(500).json({ message: 'Failed to update recipe' });
+  }
+});
+
+// DELETE a recipe (Owner only)
 router.delete('/:id', auth, async (req, res) => {
   try {
+    const recipe = await Recipe.findById(req.params.id);
+    if (!recipe) {
+      return res.status(404).json({ message: 'Recipe not found' });
+    }
+
+    if (
+      recipe.authorName &&
+      req.user.name &&
+      recipe.authorName.toLowerCase() !== req.user.name.toLowerCase()
+    ) {
+      return res.status(403).json({ message: 'Not authorized to delete this recipe' });
+    }
+
     await Recipe.findByIdAndDelete(req.params.id);
     res.json({ message: 'Recipe deleted' });
   } catch (err) {
