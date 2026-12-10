@@ -1,71 +1,56 @@
-# 🥖 The Daily Crumb
+# 🥐 The Daily Crumb — Full-Stack Culinary Journal
 
-A full-stack MERN culinary journal and recipe discovery platform designed with a modern, editorial magazine aesthetic. Home chefs can publish recipes, filter dishes by category or available pantry ingredients, and engage with the community through likes and star-rated reviews.
+A full-stack MERN (MongoDB, Express.js, React, Node.js) recipe publishing and discovery platform featuring JWT authentication, author-restricted CRUD operations, client-side image compression, chef portfolio profiles, and an interactive **"What's in My Fridge?"** ingredient-matching engine.
 
-🔗 **Live Demo:** [View Live App on Vercel](https://the-daily-crumb-psi.vercel.app/)  
-⚙️ **Live API:** `https://the-daily-crumb.onrender.com/api/recipes`
+🌐 **Live Demo:** [the-daily-crumb-psi.vercel.app](https://the-daily-crumb-psi.vercel.app)  
+⚙️ **Backend API:** [the-daily-crumb.onrender.com](https://the-daily-crumb.onrender.com)
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-- **Chef Authentication & Authorization:** Secure JWT-based registration and login (`bcrypt` password hashing) with protected routes for publishing and deleting recipes.
-- **🧊 "What's in My Fridge?" Ingredient Matcher:** Add ingredients you already have on hand (or pick from quick pantry staples) to dynamically filter recipes using MongoDB regex queries, rank dishes by match count, and highlight available ingredients inside the recipe view.
-- **Editorial Culinary UI:** Responsive magazine-inspired layout featuring an **Editor's Spotlight** showcase, category filter pills, search bar, and clean modal recipe cards.
-- **Social Engagement:** Persistent recipe likes/bookmarks and a 5-star reader review and comment system stored in MongoDB Atlas.
+- **Chef Authentication & Role-Based Ownership:** Secure JWT registration and login with bcrypt password hashing, restricting recipe editing (`PUT`) and deletion (`DELETE`) strictly to the original creator.
+- **Chef Profile Portfolios:** Dedicated contributor profile views displaying published recipes, total likes received, and a personal saved/liked recipes tab.
+- **Device Image Upload & Compression:** Built-in HTML5 `<canvas>` client-side resizing and JPEG compression to optimize payload sizes and MongoDB Atlas storage alongside external image URL support.
+- **"What's in My Fridge?" Ingredient Matcher:** Filter and rank recipes dynamically by available pantry ingredients using case-insensitive MongoDB regex queries with match-count badges and highlighted ingredients.
+- **Social Reviews & Ratings:** Real-time recipe likes, 1–5 star ratings, average rating badges on recipe cards, and reader comments.
+- **Resilient Cloud UX:** Cold-start server status banner for free-tier hosting, category filtering, and live title search.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** React (Vite), Axios, Custom Editorial CSS (`Playfair Display` & `Plus Jakarta Sans`)
-- **Backend:** Node.js, Express.js, JSON Web Tokens (JWT), Bcryptjs
-- **Database:** MongoDB Atlas (Mongoose ODM)
-- **Deployment:** Vercel (Frontend), Render (Backend), MongoDB Atlas (Cloud DB)
+- **Frontend:** React (Vite), Axios, Custom Editorial CSS
+- **Backend:** Node.js, Express.js, JWT (`jsonwebtoken`), `bcryptjs`, CORS
+- **Database:** MongoDB Atlas & Mongoose ODM
+- **Deployment:** Vercel (Frontend) & Render (Backend API)
 
 ---
 
-## 📁 Project Structure
+Method,Endpoint,Access,Description
+POST,/api/auth/register,Public,Register a new chef account
+POST,/api/auth/login,Public,Authenticate chef and issue JWT
+GET,/api/recipes,Public,"Fetch recipes (supports category, search, ingredients)"
+POST,/api/recipes,Private,Publish a new recipe
+PUT,/api/recipes/:id,Owner,Edit an existing recipe
+DELETE,/api/recipes/:id,Owner,Delete a recipe
+POST,/api/recipes/:id/like,Private,Toggle like on a recipe
+POST,/api/recipes/:id/comments,Private,Post a 1–5 star rating and review
 
-```text
-The-Daily-Crumb/
-├── backend/
-│   ├── middleware/       # JWT authentication middleware
-│   ├── models/           # Mongoose schemas (User, Recipe)
-│   ├── routes/           # Express API routes (auth, recipes, likes, comments)
-│   └── server.js         # Entry point & MongoDB connection
-└── frontend/
-    ├── src/
-    │   ├── components/   # RecipeForm & LoginPage components
-    │   ├── App.jsx       # Main editorial UI, Fridge Matcher & Recipe Modal
-    │   └── App.css       # Custom culinary magazine styling
-    └── package.json
+## 🚀 Local Setup & Installation
 
-
-
-🚀 Running Locally
-
-1.Clone the repository
-git clone [https://github.com/onkar200/The-Daily-Crumb.git](https://github.com/onkar200/The-Daily-Crumb.git)
+# 1. Clone the repository
+git clone https://github.com/onkar200/The-Daily-Crumb.git
 cd The-Daily-Crumb
 
-2.Setup the Backend
+# 2. Setup & Start Backend (Terminal 1)
 cd backend
 npm install
+# Create a .env file with: PORT=5000, MONGO_URI=your_uri, JWT_SECRET=your_secret
+node server.js
 
-*Create a .env file inside backend/:
-Code snippet
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-
-*Start the server:
-npm run dev
-
-3.Setup the Frontend
-cd ../frontend
+# 3. Setup & Start Frontend (Terminal 2)
+cd frontend
 npm install
+# Create a .env file with: VITE_API_URL=http://localhost:5000
 npm run dev
-
-
-Open http://localhost:5173 in your browser.
