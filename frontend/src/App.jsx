@@ -53,6 +53,13 @@ const INITIAL_STARTERS = [
   },
 ];
 
+// Helper to calculate average star rating (returns null if no reviews)
+const getAverageRating = (comments) => {
+  if (!comments || comments.length === 0) return null;
+  const total = comments.reduce((sum, c) => sum + (Number(c.rating) || 5), 0);
+  return (total / comments.length).toFixed(1);
+};
+
 export default function App() {
   const [dbRecipes, setDbRecipes] = useState([]);
   const [starterRecipes, setStarterRecipes] = useState(INITIAL_STARTERS);
@@ -61,8 +68,9 @@ export default function App() {
   const [activeRecipe, setActiveRecipe] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState(null);
+  const [isWakingServer, setIsWakingServer] = useState(true);
 
-  // Chef Profile Page State (stores the chef's display name when viewing a profile)
+  // Chef Profile Page State
   const [profileChefName, setProfileChefName] = useState(null);
   const [profileTab, setProfileTab] = useState('published');
 
@@ -98,6 +106,8 @@ export default function App() {
       setDbRecipes(res.data);
     } catch (err) {
       console.error(err);
+    } finally {
+      setIsWakingServer(false);
     }
   };
 
@@ -257,7 +267,6 @@ export default function App() {
 
   const isLikedByUser = (recipe) => user && recipe.likes?.includes(user.id);
 
-  // Check if current logged-in user owns a recipe
   const isRecipeOwner = (recipe) => {
     if (!user || recipe.isSample) return false;
     if (recipe.authorId && recipe.authorId === user.id) return true;
@@ -340,6 +349,22 @@ export default function App() {
           </div>
         </div>
       </nav>
+
+      {/* Server Cold-Start Banner (Render Free Tier) */}
+      {isWakingServer && (
+        <div
+          style={{
+            background: '#fef3c7',
+            color: '#92400e',
+            textAlign: 'center',
+            padding: '10px 16px',
+            fontSize: '0.88rem',
+            borderBottom: '1px solid #fde68a',
+          }}
+        >
+          ⏳ Warming up the kitchen server & loading community recipes (may take ~30s on first visit)...
+        </div>
+      )}
 
       {/* CHEF PROFILE PAGE VIEW */}
       {profileChefName ? (
@@ -461,51 +486,59 @@ export default function App() {
             }
             return (
               <div className="recipe-grid">
-                {listToShow.map((recipe) => (
-                  <article
-                    key={recipe._id}
-                    className="recipe-card"
-                    onClick={() => setActiveRecipe(recipe)}
-                  >
-                    <div className="img-wrapper">
-                      <img src={recipe.imageUrl} alt={recipe.title} className="recipe-img" />
-                      <span className="category-badge">{recipe.category}</span>
-                      <span className="time-badge">⏱ {recipe.prepTimeMinutes}m</span>
-                    </div>
-                    <div className="recipe-body">
-                      <p className="author-tag">By {recipe.authorName || 'Resident Chef'}</p>
-                      <h2>{recipe.title}</h2>
-                      <p className="recipe-desc">{recipe.description}</p>
-                      <div className="card-footer">
-                        <div className="social-actions">
-                          <button
-                            className={`like-pill ${isLikedByUser(recipe) ? 'liked' : ''}`}
-                            onClick={(e) => handleLike(recipe, e)}
-                          >
-                            {isLikedByUser(recipe) ? '♥' : '♡'} {recipe.likes?.length || 0}
-                          </button>
-                          <span className="comment-count">💬 {recipe.comments?.length || 0}</span>
-                        </div>
-                        {isRecipeOwner(recipe) ? (
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button
-                              className="btn-ghost"
-                              style={{ padding: '4px 10px', fontSize: '0.8rem' }}
-                              onClick={(e) => handleStartEdit(recipe, e)}
-                            >
-                              Edit
-                            </button>
-                            <button className="btn-delete" onClick={(e) => handleDelete(recipe._id, e)}>
-                              Delete
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="read-link">Recipe →</span>
-                        )}
+                {listToShow.map((recipe) => {
+                  const avgRating = getAverageRating(recipe.comments);
+                  return (
+                    <article
+                      key={recipe._id}
+                      className="recipe-card"
+                      onClick={() => setActiveRecipe(recipe)}
+                    >
+                      <div className="img-wrapper">
+                        <img src={recipe.imageUrl} alt={recipe.title} className="recipe-img" />
+                        <span className="category-badge">{recipe.category}</span>
+                        <span className="time-badge">⏱ {recipe.prepTimeMinutes}m</span>
                       </div>
-                    </div>
-                  </article>
-                ))}
+                      <div className="recipe-body">
+                        <p className="author-tag">By {recipe.authorName || 'Resident Chef'}</p>
+                        <h2>{recipe.title}</h2>
+                        <p className="recipe-desc">{recipe.description}</p>
+                        <div className="card-footer">
+                          <div className="social-actions">
+                            <button
+                              className={`like-pill ${isLikedByUser(recipe) ? 'liked' : ''}`}
+                              onClick={(e) => handleLike(recipe, e)}
+                            >
+                              {isLikedByUser(recipe) ? '♥' : '♡'} {recipe.likes?.length || 0}
+                            </button>
+                            <span className="comment-count">💬 {recipe.comments?.length || 0}</span>
+                            {avgRating && (
+                              <span className="comment-count" style={{ color: '#d97706', fontWeight: '600' }}>
+                                ★ {avgRating}
+                              </span>
+                            )}
+                          </div>
+                          {isRecipeOwner(recipe) ? (
+                            <div style={{ display: 'flex', gap: '6px' }}>
+                              <button
+                                className="btn-ghost"
+                                style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+                                onClick={(e) => handleStartEdit(recipe, e)}
+                              >
+                                Edit
+                              </button>
+                              <button className="btn-delete" onClick={(e) => handleDelete(recipe._id, e)}>
+                                Delete
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="read-link">Recipe →</span>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             );
           })()}
@@ -646,6 +679,11 @@ export default function App() {
                       {isLikedByUser(featuredRecipe) ? '♥' : '♡'} {featuredRecipe.likes?.length || 0}
                     </button>
                     <span className="comment-count">💬 {featuredRecipe.comments?.length || 0}</span>
+                    {getAverageRating(featuredRecipe.comments) && (
+                      <span className="comment-count" style={{ color: '#d97706', fontWeight: '600' }}>
+                        ★ {getAverageRating(featuredRecipe.comments)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </section>
@@ -679,6 +717,7 @@ export default function App() {
               <div className="recipe-grid">
                 {(gridRecipes.length > 0 ? gridRecipes : displayRecipes).map((recipe) => {
                   const matchedCount = getMatchedCount(recipe);
+                  const avgRating = getAverageRating(recipe.comments);
                   return (
                     <article
                       key={recipe._id}
@@ -716,6 +755,11 @@ export default function App() {
                               {isLikedByUser(recipe) ? '♥' : '♡'} {recipe.likes?.length || 0}
                             </button>
                             <span className="comment-count">💬 {recipe.comments?.length || 0}</span>
+                            {avgRating && (
+                              <span className="comment-count" style={{ color: '#d97706', fontWeight: '600' }}>
+                                ★ {avgRating}
+                              </span>
+                            )}
                           </div>
 
                           {isRecipeOwner(recipe) ? (
